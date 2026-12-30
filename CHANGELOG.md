@@ -1,3 +1,9 @@
+## Version 1.3.2 · Persönliche Begrüßung und Nachricht zum Nachlesen
+
+* Über dem Kalender steht „Hallo Gina“. Die App heißt auf dem Handy weiterhin „Ernährungstagebuch“.
+* Der tägliche Gruß beginnt ebenfalls mit „Hallo Gina“.
+* Öffne in den Einstellungen „Heutige Nachricht“, um denselben Spruch mit seinem Bild erneut zu sehen. Das geht auch nach einem Neustart. Der nächste Spruch wartet bis zum nächsten Nutzungstag.
+
 ## Version 1.3.1 · Ernährungstagebuch
 
 * Die App heißt auf dem Startbildschirm, in der Tagesansicht und in den Einstellungen wieder „Ernährungstagebuch“.

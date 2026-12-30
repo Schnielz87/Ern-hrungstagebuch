@@ -17,7 +17,7 @@ test('A complete leap year of different two-part sayings, three opening cards',(
   assert.match(sayings[2],/Ich hab Angst/);
 });
 test('Every card renders with an accessible way out and an offline scene',()=>{
-  const context={document:{title:'Ernährungstagebuch'},Sayings:sayings,esc:s=>s,fmt:s=>s,circle:action=>action};
+  const context={document:{title:'Ernährungstagebuch'},Sayings:sayings,esc:s=>s,fmt:s=>s,circle:(action,glyph,label)=>action+label};
   vm.createContext(context);
   for(const file of ['icons','landscape','greeting'])
     vm.runInContext(fs.readFileSync(__dirname+'/../app/src/main/assets/'+file+'.js','utf8'),context);
@@ -25,10 +25,12 @@ test('Every card renders with an accessible way out and an offline scene',()=>{
     const view=context.greetingContent(n,'2027-01-04');
     assert.match(view,/Ernährungstagebuch/);
     assert.equal(view.match(/Gina/g).length,1);
-    assert.match(view,/Hey Gina,/);
+    assert.match(view,/Hallo Gina,/);
     assert.match(view,/du geiler Mensch,/);
     assert.match(view,/merk dir …/);
     assert.match(view,/closeGreeting/);
+    const replay=context.greetingContent(n,'2027-01-04',true);
+    assert.equal(replay,view.replace('Schließen und zum Tagebuch','Zurück zu den Einstellungen'));
     assert.ok(sayings[n].split('|').every(t=>view.includes(t)));
     assert.doesNotMatch(view,/NaN|undefined|<script|<image/);
   }

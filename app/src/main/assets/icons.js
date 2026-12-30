@@ -1,5 +1,6 @@
 const icon=(name,size=22)=>{
   const paths={
+    sunrise:'<path d="M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 3v4M3.5 8l2.2 2.2M20.5 8l-2.2 2.2"/>',
     camera:'<rect x="2" y="6" width="20" height="15" rx="3"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',
     gallery:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 5"/>',
     plus:'<path d="M5 12h14M12 5v14"/>',

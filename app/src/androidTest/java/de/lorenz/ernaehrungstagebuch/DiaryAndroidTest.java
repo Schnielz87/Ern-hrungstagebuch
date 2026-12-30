@@ -51,11 +51,29 @@ public class DiaryAndroidTest {
         android.content.SharedPreferences prefs = target.getSharedPreferences("dayTest",Context.MODE_PRIVATE);
         prefs.edit().clear().commit();
         java.time.LocalDate start = java.time.LocalDate.of(2028,2,28);
-        assertEquals(0,DailyQuote.take(prefs,start,3));
-        assertEquals(-1,DailyQuote.take(prefs,start,3));
-        assertEquals(1,DailyQuote.take(prefs,start.plusDays(1),3));
-        assertEquals(2,DailyQuote.take(prefs,start.plusDays(9),3));
-        assertEquals(0,DailyQuote.take(prefs,start.plusDays(10),3));
+        assertEquals(0,DailyQuote.take(prefs,start,3,false));
+        assertEquals(-1,DailyQuote.take(prefs,start,3,false));
+        assertEquals(0,DailyQuote.take(prefs,start,3,true));
+        assertEquals(1,DailyQuote.take(prefs,start.plusDays(1),3,false));
+        assertEquals(2,DailyQuote.take(prefs,start.plusDays(9),3,false));
+        assertEquals(2,DailyQuote.take(prefs,start.plusDays(9),3,true));
+        assertEquals(0,DailyQuote.take(prefs,start.plusDays(10),3,false));
+    }
+
+    @Test public void replayBeforeAndAfterMidnight() {
+        android.content.SharedPreferences prefs = target.getSharedPreferences("dayTest",Context.MODE_PRIVATE);
+        java.time.LocalDate date = java.time.LocalDate.of(2028,2,29);
+        // Same state as after closing the daily greeting in 1.3.1.
+        prefs.edit().clear().putString("date",date.toString()).putInt("next",366).commit();
+        java.util.Map<String,?> original = prefs.getAll();
+        assertEquals(-1,DailyQuote.take(prefs,date,366,false));
+        for (int n=0;n<3;n++) assertEquals(365,DailyQuote.take(prefs,date,366,true));
+        assertEquals(original,prefs.getAll());
+        // Settings stayed open past midnight. Show the next card just once.
+        assertEquals(0,DailyQuote.take(prefs,date.plusDays(1),366,true));
+        assertEquals(-1,DailyQuote.take(prefs,date.plusDays(1),366,false));
+        assertEquals(0,DailyQuote.take(prefs,date.plusDays(1),366,true));
+        assertEquals(1,DailyQuote.take(prefs,date.plusDays(2),366,false));
     }
 
     @Test public void greetingAppearsOnceThenNextDay() throws Exception {
@@ -64,18 +82,30 @@ public class DiaryAndroidTest {
         prefs.edit().clear().commit();
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
             waitFor(app,"document.querySelector('.morning-close')");
-            assertEquals("true",evaluate(app,"document.getElementById('salutation').textContent.includes('Hey Gina,')"));
+            assertEquals("true",evaluate(app,"document.getElementById('salutation').textContent.includes('Hallo Gina,')"));
             assertEquals("true",evaluate(app,"document.getElementById('saying').innerText.includes('draußen bleiben')"));
+            String first = evaluate(app,"document.getElementById('saying').innerText");
             evaluate(app,"document.querySelector('.morning-close').click()");
-            waitFor(app,"document.getElementById('greeting').hidden && document.querySelector('h1').innerText==='Ernährungstagebuch'");
+            waitFor(app,"document.getElementById('greeting').hidden && document.querySelector('h1').innerText==='Hallo Gina'");
             assertEquals("Ernährungstagebuch",target.getApplicationInfo().loadLabel(target.getPackageManager()).toString());
-            assertEquals("false",evaluate(app,"document.body.innerText.includes('Gina')"));
+
             evaluate(app,"document.querySelector('[data-action=settings]').click()");
             waitFor(app,"document.querySelector('.owner-name strong').textContent==='Gina'");
             assertEquals("true",evaluate(app,"document.body.innerText.includes('Ernährungstagebuch · Version')"));
+            evaluate(app,"document.querySelector('[data-action=replayGreeting]').click()");
+            waitFor(app,"document.querySelector('.morning-close')");
+            assertEquals(first,evaluate(app,"document.getElementById('saying').innerText"));
+            evaluate(app,"document.querySelector('.morning-close').click()");
+            waitFor(app,"document.getElementById('greeting').hidden && document.querySelector('h1').innerText==='Einstellungen'");
             evaluate(app,"window.goBack()");
             app.recreate();
             waitFor(app,"document.querySelector('[data-action=add]') && document.getElementById('greeting').hidden");
+            evaluate(app,"document.querySelector('[data-action=settings]').click()");
+            evaluate(app,"document.querySelector('[data-action=replayGreeting]').click()");
+            waitFor(app,"document.querySelector('.morning-close')");
+            assertEquals(first,evaluate(app,"document.getElementById('saying').innerText"));
+            assertEquals("true",evaluate(app,"window.goBack()"));
+            waitFor(app,"document.getElementById('greeting').hidden && document.querySelector('h1').innerText==='Einstellungen'");
             assertEquals(1,prefs.getInt("next",-1));
             prefs.edit().putString("date",java.time.LocalDate.now().minusDays(1).toString()).commit();
             app.recreate();

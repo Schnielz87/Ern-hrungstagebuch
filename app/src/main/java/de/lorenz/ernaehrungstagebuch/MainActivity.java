@@ -140,12 +140,12 @@ public final class MainActivity extends Activity {
                 }
             });
         }
-        // Called from the bundled UI on launch and when it returns to the foreground.
+        // Called on launch, on returning to the foreground and from Settings.
         // Store the day separately from entries. The calendar in the diary can point
         // to an earlier date and must never trigger or suppress today's greeting.
-        @JavascriptInterface public int dailyQuote(int count) {
+        @JavascriptInterface public int dailyQuote(int count, boolean replay) {
             return DailyQuote.take(getSharedPreferences("greeting", MODE_PRIVATE),
-                LocalDate.now(), count);
+                LocalDate.now(), count, replay);
         }
         @JavascriptInterface public void screenReady() {
             runOnUiThread(() -> {
