@@ -1,12 +1,18 @@
+## Version 1.3.1 · Ernährungstagebuch
+
+* Die App heißt auf dem Startbildschirm, in der Tagesansicht und in den Einstellungen wieder „Ernährungstagebuch“.
+* Der persönliche Name bleibt in der Begrüßung und steht in den Einstellungen unter „Deine Daten“.
+* Das Update behält die bisherigen Einträge, Fotos und die automatische Updateprüfung bei.
+
 ## Version 1.3.0 · Automatische Updateprüfung
 
 * Die App sucht alle 24 Stunden nach Updates, auch im Hintergrund. Android kann die Prüfung bei Energiesparen oder fehlender Verbindung verschieben.
 * Bei einem Treffer erscheint ein Fenster in der App. War die App geschlossen, folgt der Hinweis beim nächsten Öffnen nach dem Tagesgruß.
 * In den Einstellungen siehst Du die letzte erfolgreiche Prüfung. Download und Installation bestätigst Du weiterhin selbst.
 
-## Version 1.2.0 · Tagebuch von Gina
+## Version 1.2.0 · Persönliche Begrüßung
 
-* Die App heißt jetzt „Tagebuch von Gina“.
+* In dieser Version wurde der Name in den App-Titel aufgenommen. Version 1.3.1 trennt beide Angaben wieder.
 * Beim ersten Öffnen am Tag gibt es einen persönlichen Gruß. 366 Sprüche wechseln zwischen derbem Humor, Zweideutigkeiten und tiefgründigen Gedanken.
 * Das kleine × oben rechts oder die Android-Zurücktaste schließt den Gruß. Beim nächsten Öffnen am selben Tag geht es direkt ins Tagebuch.
 * Alle Texte und die drei Landschaften sind offline verfügbar. Beim Update bleiben gespeicherte Mahlzeiten, Fotos und Entwürfe erhalten.

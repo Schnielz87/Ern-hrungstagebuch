@@ -23,8 +23,8 @@ const field=(label,content)=>`<label class="field"><span>${label}</span>${conten
 function input(k,type,value,placeholder='',limit=180) {
   return `<input id="${k}" data-field="${k}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="${limit}" autocomplete="off">`;
 }
-function head(title,back=false) {
-  return `<header>${back?circle('back','back','Zurück','','white'):mark}<h1>${title}</h1>
+function head(title=document.title,back=false) {
+  return `<header>${back?circle('back','back','Zurück','','white'):mark}<h1${page==='home'?' class="diary-title"':''}>${esc(title)}</h1>
     ${back?'':circle('settings','gear','Einstellungen und Updates','','white')}</header>`;
 }
 function nav() {
@@ -71,7 +71,7 @@ function home() {
   const dots=new Map();
   entries.forEach(e=>{ if(dots.get(e.day)!=='yes') dots.set(e.day,e.reaction); });
   entries.forEach(e=>{ if(e.reaction==='yes' && e.at) dots.set(e.at.slice(0,10),'yes'); });
-  $('screen').innerHTML=head('Tagebuch von Gina')+`<section class="week">
+  $('screen').innerHTML=head()+`<section class="week">
     <div class="datehead">
       <label class="picker">${icon('calendar',19)} <strong>${fmt(day,{month:'long',year:'numeric'})}</strong>${icon('down',15)}
         <input aria-label="Datum auswählen" type="date" id="changeDay" value="${day}"></label>
@@ -133,7 +133,7 @@ function updateStatus() {
 }
 function settings() {
   $('screen').innerHTML=head('Einstellungen',true)+`<section class="card pad">
-    <h2>App-Updates</h2><p>Tagebuch von Gina · Version ${esc(Diary.version())}</p>
+    <h2>App-Updates</h2><p>${esc(document.title)} · Version ${esc(Diary.version())}</p>
     <label class="switch"><span>Alle 24 Stunden automatisch prüfen</span><input id="auto" type="checkbox" ${Diary.auto()?'checked':''}></label>
     <small>Auch bei geschlossener App. Energiesparen oder fehlendes Internet können die Prüfung verzögern.</small>
     ${button('check',icon('refresh',20)+'Nach Updates suchen','primary')}
@@ -145,6 +145,7 @@ function settings() {
     ${button('csv',icon('download',20)+'CSV speichern','secondary')}
     <small>Die Datei enthält persönliche Daten im Klartext. Wähle einen privaten Speicherort.</small></section>
     <section class="card pad"><h2>Deine Daten</h2>
+    <p class="owner-name">Name im Tagebuch <strong>${esc(diaryOwner)}</strong></p>
     <p>Einträge und Fotokopien liegen im privaten App-Speicher. Die Texterkennung läuft auf diesem Gerät. Prüfe erkannte Zutaten am Etikett.</p>
     <p>Bei einer Deinstallation gehen lokale Daten verloren. Deine Originalbilder aus der Galerie bleiben erhalten.</p></section>`;
   $('bottom').innerHTML=button('back','Zurück','secondary');

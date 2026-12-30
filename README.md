@@ -1,8 +1,10 @@
-# Tagebuch von Gina für Android
+# Ernährungstagebuch für Android
 
 [Neueste signierte APK](https://github.com/Schnielz87/Ern-hrungstagebuch/releases/latest/download/Ernaehrungstagebuch.apk) · [Versionen](https://github.com/Schnielz87/Ern-hrungstagebuch/releases)
 
-## Ginas Begrüßung
+## Persönliche Begrüßung
+
+Der App-Name lautet „Ernährungstagebuch“. Gina steht als Name unter „Einstellungen“ → „Deine Daten“ und in der täglichen Begrüßung.
 
 Beim ersten Öffnen an einem Kalendertag erscheint eine von 366 selbst geschriebenen Tagesweisheiten mit einer von drei Landschaften. Sie sind mal derb und zweideutig, mal nachdenklich. Es handelt sich um eigene Sprüche. Das kleine × oben rechts oder die Android-Zurücktaste führt zum Tagebuch, auch bei einem noch offenen Entwurf.
 
@@ -67,4 +69,4 @@ bash tools/release.sh
 bash tools/release.sh --publish
 ```
 
-Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.3.0`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.3.0` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.
+Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.3.1`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.3.1` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.

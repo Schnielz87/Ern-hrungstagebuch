@@ -17,13 +17,14 @@ test('A complete leap year of different two-part sayings, three opening cards',(
   assert.match(sayings[2],/Ich hab Angst/);
 });
 test('Every card renders with an accessible way out and an offline scene',()=>{
-  const context={Sayings:sayings,esc:s=>s,fmt:s=>s,circle:action=>action};
+  const context={document:{title:'Ernährungstagebuch'},Sayings:sayings,esc:s=>s,fmt:s=>s,circle:action=>action};
   vm.createContext(context);
   for(const file of ['icons','landscape','greeting'])
     vm.runInContext(fs.readFileSync(__dirname+'/../app/src/main/assets/'+file+'.js','utf8'),context);
   for(let n=0;n<sayings.length;n++) {
     const view=context.greetingContent(n,'2027-01-04');
-    assert.match(view,/Tagebuch von Gina/);
+    assert.match(view,/Ernährungstagebuch/);
+    assert.equal(view.match(/Gina/g).length,1);
     assert.match(view,/Hey Gina,/);
     assert.match(view,/du geiler Mensch,/);
     assert.match(view,/merk dir …/);

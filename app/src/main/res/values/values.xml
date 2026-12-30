@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tagebuch von Gina</string>
+    <string name="app_name">Ernährungstagebuch</string>
     <color name="forest">#175646</color>
     <style name="DiaryTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>

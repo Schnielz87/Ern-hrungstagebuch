@@ -67,7 +67,13 @@ public class DiaryAndroidTest {
             assertEquals("true",evaluate(app,"document.getElementById('salutation').textContent.includes('Hey Gina,')"));
             assertEquals("true",evaluate(app,"document.getElementById('saying').innerText.includes('draußen bleiben')"));
             evaluate(app,"document.querySelector('.morning-close').click()");
-            waitFor(app,"document.getElementById('greeting').hidden && document.body.innerText.includes('Tagebuch von Gina')");
+            waitFor(app,"document.getElementById('greeting').hidden && document.querySelector('h1').innerText==='Ernährungstagebuch'");
+            assertEquals("Ernährungstagebuch",target.getApplicationInfo().loadLabel(target.getPackageManager()).toString());
+            assertEquals("false",evaluate(app,"document.body.innerText.includes('Gina')"));
+            evaluate(app,"document.querySelector('[data-action=settings]').click()");
+            waitFor(app,"document.querySelector('.owner-name strong').textContent==='Gina'");
+            assertEquals("true",evaluate(app,"document.body.innerText.includes('Ernährungstagebuch · Version')"));
+            evaluate(app,"window.goBack()");
             app.recreate();
             waitFor(app,"document.querySelector('[data-action=add]') && document.getElementById('greeting').hidden");
             assertEquals(1,prefs.getInt("next",-1));

@@ -1,4 +1,5 @@
 'use strict';
+const diaryOwner='Gina';
 let lastGreetingDay='', previousFocus=null;
 function closeGreeting() {
   const panel=$('greeting');
@@ -16,12 +17,12 @@ function greetingContent(n,date) {
   const length=Sayings[n].length;
   return `<div class="morning-inner">
     <div class="morning-bar">
-      <div class="morning-name">${mark}Tagebuch von Gina</div>
+      <div class="morning-name">${mark}${esc(document.title)}</div>
       ${circle('closeGreeting','x','Schließen und zum Tagebuch','','morning-close')}
     </div>
     <div class="morning-copy">
       <time datetime="${date}">${esc(label)}</time>
-      <h2 id="salutation"><b>Hey Gina,</b> <span>du geiler Mensch,</span> <i>merk dir …</i></h2>
+      <h2 id="salutation"><b>Hey ${esc(diaryOwner)},</b> <span>du geiler Mensch,</span> <i>merk dir …</i></h2>
       <div class="morning-divider" aria-hidden="true"><span></span></div>
       <blockquote id="saying" class="${length>125?'long':length>86?'medium':'short'}">${esc(first)}${second?'<em>'+esc(second)+'</em>':''}</blockquote>
     </div>
