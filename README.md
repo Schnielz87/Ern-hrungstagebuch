@@ -30,7 +30,15 @@ Der Verlauf durchsucht auch Notizen und Beschwerden. Die Auswertung zählt jede 
 
 Die SQLite-Datenbank und die neu gespeicherten Fotokopien bleiben im privaten App-Speicher. Pro Eintrag sind bis zu 20 Lebensmittel mit jeweils bis zu sechs Fotos möglich. Beim Update von 1.0.0 bleiben bisherige Lebensmittel, Zutaten und Fotos zusammen im ersten Reiter. Bestehende Texte werden nicht automatisch neu ausgewertet oder überschrieben. Die Texterkennung nutzt das mitgelieferte lateinische Modell von ML Kit. Es gibt keinen Kontozwang und keine Synchronisierung von Tagebucheinträgen. Der optionale CSV-Export enthält Textdaten ohne Fotos. Er ist unverschlüsselt und dient der Auswertung, ein Rückimport ist nicht vorgesehen. Bei einer Deinstallation gehen die lokalen App-Daten verloren.
 
-Das Zahnrad öffnet die Einstellungen. Die App fragt bei aktivierter Automatik beim Start höchstens einmal am Tag nach einem erfolgreichen Abruf die neueste stabile GitHub-Version ab. Die Prüfung kann jederzeit manuell gestartet werden. Download und Installation benötigen jeweils eine Bestätigung. Der Updater prüft Quelle, Größe, sofern verfügbar den SHA-256-Wert des Release-Assets, Paketname, Versionsnummer und das Signaturzertifikat. Android kann zusätzlich eine Freigabe für die Installation aus dieser Quelle verlangen. Updates über die bestehende Installation erhalten die Daten.
+## Automatische Updateprüfung
+
+Die Automatik ist standardmäßig eingeschaltet. Das Zahnrad öffnet die Einstellungen mit dem Schalter „Alle 24 Stunden automatisch prüfen“, dem Zeitpunkt der letzten erfolgreichen Prüfung und der manuellen Suche. Bestehende Einstellungen bleiben beim Update erhalten.
+
+Nach jedem erfolgreichen Abruf plant die App die nächste Prüfung für 24 Stunden später. Ein Android-Hintergrundauftrag mit Netzwerkbedingung bleibt über einen Neustart des Handys hinweg erhalten. Android kann ihn bei Energiesparen oder fehlendem Netz verschieben. Bei einem Fehler wird die Prüfung wiederholt. Beim Öffnen oder während der Nutzung holt die App eine fällige Prüfung nach. Nach einem erzwungenen Stopp die App einmal wieder öffnen.
+
+Eine neue Version erscheint als Hinweis in der App, bei geschlossener App beim nächsten Öffnen nach dem Tagesgruß. „Später“ unterdrückt weitere automatische Hinweise auf dieselbe Version für 24 Stunden. Eine neuere Version kann direkt angezeigt werden. Im Hintergrund werden nur die öffentlichen Versionsangaben von GitHub abgerufen. Es werden keine Tagebuchdaten übertragen.
+
+Download und Installation benötigen jeweils eine Bestätigung. Der Updater prüft Quelle, Größe, sofern verfügbar den SHA-256-Wert des Release-Assets, Paketname, Versionsnummer und das Signaturzertifikat. Android kann zusätzlich eine Freigabe für die Installation aus dieser Quelle verlangen. Updates über die bestehende Installation erhalten die Daten.
 
 ## Entwicklung
 
@@ -59,4 +67,4 @@ bash tools/release.sh
 bash tools/release.sh --publish
 ```
 
-Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.2.0`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.2.0` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.
+Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.3.0`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.3.0` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.

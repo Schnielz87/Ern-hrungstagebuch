@@ -125,12 +125,20 @@ function chart() {
         ${stats.length>chartSize?button('moreChart','Mehr anzeigen','secondary'):''}
         <p class="muted">Jede Bezeichnung zählt höchstens einmal pro Eintrag. Gleiche Schreibweisen werden zusammengefasst. Ein zeitlicher Zusammenhang belegt keine Ursache.</p>`}`;
 }
+function updateStatus() {
+  const stamp=typeof Diary.lastCheck==='function' ? Diary.lastCheck() : 0;
+  if(!stamp) return 'Noch keine erfolgreiche Prüfung.';
+  const date=new Date(stamp);
+  return 'Zuletzt geprüft am '+date.toLocaleDateString('de-DE')+' um '+M.time(date)+' Uhr.';
+}
 function settings() {
   $('screen').innerHTML=head('Einstellungen',true)+`<section class="card pad">
     <h2>App-Updates</h2><p>Tagebuch von Gina · Version ${esc(Diary.version())}</p>
-    <label class="switch"><span>Beim Start täglich nach Updates suchen</span><input id="auto" type="checkbox" ${Diary.auto()?'checked':''}></label>
+    <label class="switch"><span>Alle 24 Stunden automatisch prüfen</span><input id="auto" type="checkbox" ${Diary.auto()?'checked':''}></label>
+    <small>Auch bei geschlossener App. Energiesparen oder fehlendes Internet können die Prüfung verzögern.</small>
     ${button('check',icon('refresh',20)+'Nach Updates suchen','primary')}
-    <small>Updates kommen über GitHub. Du bestätigst den Download und die Installation.</small>
+    <small id="updateStatus">${esc(updateStatus())}</small>
+    <small>Bei einer neuen Version erscheint hier in der App ein Hinweis. Du bestätigst den Download von GitHub und die Installation.</small>
     </section>
     <section class="card pad"><h2>Tagebuch exportieren</h2>
     <p>Speichere alle Einträge einschließlich Uhrzeiten und Reaktionen als CSV für Excel. Fotos sind nicht enthalten.</p>
@@ -236,6 +244,10 @@ function capture(camera) {
   Diary.capture(camera);
 }
 window.receive=(name,data)=>{
+  if(name==='updateChecked') {
+    if($('updateStatus')) $('updateStatus').textContent=updateStatus();
+    return;
+  }
   if(name==='notice') { notice(data); return; }
   if(name==='resume') {
     if(dayAtStart!==today()) {

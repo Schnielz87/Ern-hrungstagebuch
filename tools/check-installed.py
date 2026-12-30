@@ -93,6 +93,11 @@ if __name__ == "__main__":
         adb("shell", "am", "force-stop", PACKAGE)
         adb("shell", "am", "start", "-W", "-n", PACKAGE+"/.MainActivity")
         time.sleep(3)
+        scheduled = adb("shell", "dumpsys", "jobscheduler", PACKAGE).decode()
+        if PACKAGE + "/.UpdateJob" not in scheduled and PACKAGE + "/" + PACKAGE + ".UpdateJob" not in scheduled:
+            scheduled = adb("shell", "dumpsys", "jobscheduler").decode()
+        assert PACKAGE in scheduled and "UpdateJob" in scheduled, "Missing Android update job"
+        print("OK: signed APK registered Android background job", flush=True)
         tap(wait_for("Testapfel"))
         tap(wait_for("Hinzufügen"))
         wait_for("Produkt 2")

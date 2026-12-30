@@ -56,6 +56,14 @@ final class Release {
         throw new IOException("Zu dieser Version fehlt die APK.");
     }
 
+    // Retain only the validated asset and short release notes, not the full API response.
+    String cache() throws JSONException {
+        JSONObject asset=new JSONObject().put("name",url.substring(url.lastIndexOf('/')+1))
+            .put("browser_download_url",url).put("size",size).put("digest",digest);
+        return new JSONObject().put("tag_name","v"+version).put("body",notes)
+            .put("assets",new JSONArray().put(asset)).toString();
+    }
+
     static boolean trusted(URL url) {
         String h = url.getHost();
         return url.getProtocol().equals("https") && url.getUserInfo() == null &&

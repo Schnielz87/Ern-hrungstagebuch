@@ -34,6 +34,7 @@ function greetOnOpen(returning=false) {
   const panel=$('greeting');
   if(lastGreetingDay===date) {
     if(returning && !panel.hidden) closeGreeting();
+    else if(panel.hidden && Diary.screenReady) Diary.screenReady();
     return;
   }
   lastGreetingDay=date;

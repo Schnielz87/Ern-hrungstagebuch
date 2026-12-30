@@ -50,7 +50,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         store = new DiaryStore(getApplicationContext());
         worker.execute(store::collect);
-        updates = new Updates(this);
+        updates = new Updates(this, () -> event("updateChecked", ""));
         cameraFile = new File(getCacheDir(), "camera/label.jpg");
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         FrameLayout root = new FrameLayout(this);
@@ -149,9 +149,10 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void screenReady() {
             runOnUiThread(() -> {
-                if (!isDestroyed() && !isFinishing()) updates.check(false);
+                if (!isDestroyed() && !isFinishing()) updates.ready();
             });
         }
+        @JavascriptInterface public long lastCheck() { return updates.last(); }
         @JavascriptInterface public String version() { return updates.version; }
         @JavascriptInterface public boolean auto() { return updates.auto(); }
         @JavascriptInterface public void setAuto(boolean enabled) { updates.auto(enabled); }
@@ -251,6 +252,11 @@ public final class MainActivity extends Activity {
         if (updates != null) updates.resume();
         if (ready) event("resume", stopped ? "open" : "");
         stopped = false;
+    }
+
+    @Override protected void onPause() {
+        if (updates!=null) updates.pause();
+        super.onPause();
     }
 
     @Override protected void onStop() {

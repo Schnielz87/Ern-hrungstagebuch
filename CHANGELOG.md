@@ -1,3 +1,9 @@
+## Version 1.3.0 · Automatische Updateprüfung
+
+* Die App sucht alle 24 Stunden nach Updates, auch im Hintergrund. Android kann die Prüfung bei Energiesparen oder fehlender Verbindung verschieben.
+* Bei einem Treffer erscheint ein Fenster in der App. War die App geschlossen, folgt der Hinweis beim nächsten Öffnen nach dem Tagesgruß.
+* In den Einstellungen siehst Du die letzte erfolgreiche Prüfung. Download und Installation bestätigst Du weiterhin selbst.
+
 ## Version 1.2.0 · Tagebuch von Gina
 
 * Die App heißt jetzt „Tagebuch von Gina“.
