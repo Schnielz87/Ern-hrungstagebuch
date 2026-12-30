@@ -1,0 +1,74 @@
+name: Android
+on:
+  push:
+    branches: [main, 'apk/v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests und Release-Build
+        run: |
+          node --test tests/*.test.cjs
+          ./gradlew --no-daemon :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Android-Emulator beschleunigen
+        run: sudo setfacl -m u:"$USER":rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-Testberichte
+          path: app/build/reports/
+          retention-days: 7
+
+  release:
+    if: startsWith(github.ref, 'refs/heads/apk/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Lokale Signatur und Paket prüfen
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#apk/}"
+          test "$tag" = "v$(awk '/^ *versionName /{print $2}' app/build.gradle | tr -d "'")"
+          test "$(git diff --name-only HEAD^ HEAD | grep -vc '^distribution/' || true)" = 0
+          if test -f distribution/Ernaehrungstagebuch.apk; then
+            cp distribution/Ernaehrungstagebuch.apk .
+          else
+            cat distribution/part-* > Ernaehrungstagebuch.apk
+          fi
+          sha256sum --check distribution/Ernaehrungstagebuch.apk.sha256
+          bash tools/verify.sh Ernaehrungstagebuch.apk
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "SOURCE=$(git rev-parse HEAD^)" >> "$GITHUB_ENV"
+      - name: Signierte APK als GitHub Release bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" Ernaehrungstagebuch.apk distribution/Ernaehrungstagebuch.apk.sha256 \
+            --target "$SOURCE" --title "Ernährungstagebuch $TAG" --notes-file CHANGELOG.md

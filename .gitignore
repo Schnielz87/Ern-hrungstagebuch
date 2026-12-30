@@ -33,3 +33,12 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Private signing and local exports
+*.p12
+*.pfx
+*.pem
+*.key
+.env*
+signing.properties
+node_modules/
