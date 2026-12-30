@@ -38,7 +38,7 @@ public final class MainActivity extends Activity {
     private static final int CAMERA = 201, PICK = 202, CSV = 203;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ArrayDeque<String> pending = new ArrayDeque<>();
-    private boolean ready;
+    private boolean ready, stopped;
     private DiaryStore store;
     private WebView web;
     private Updates updates;
@@ -101,7 +101,6 @@ public final class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
         web.loadUrl(ORIGIN + "index.html");
-        if (state == null) updates.check(false);
     }
 
     private WebResourceResponse response(String mime, InputStream input) {
@@ -139,6 +138,18 @@ public final class MainActivity extends Activity {
                 catch (Exception | OutOfMemoryError error) {
                     event("scanError","Bitte wähle einen größeren, gut lesbaren Ausschnitt.");
                 }
+            });
+        }
+        // Called from the bundled UI on launch and when it returns to the foreground.
+        // Store the day separately from entries. The calendar in the diary can point
+        // to an earlier date and must never trigger or suppress today's greeting.
+        @JavascriptInterface public int dailyQuote(int count) {
+            return DailyQuote.take(getSharedPreferences("greeting", MODE_PRIVATE),
+                LocalDate.now(), count);
+        }
+        @JavascriptInterface public void screenReady() {
+            runOnUiThread(() -> {
+                if (!isDestroyed() && !isFinishing()) updates.check(false);
             });
         }
         @JavascriptInterface public String version() { return updates.version; }
@@ -238,7 +249,13 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (updates != null) updates.resume();
-        if (ready) event("resume", "");
+        if (ready) event("resume", stopped ? "open" : "");
+        stopped = false;
+    }
+
+    @Override protected void onStop() {
+        stopped = true;
+        super.onStop();
     }
 
     @Override protected void onDestroy() {

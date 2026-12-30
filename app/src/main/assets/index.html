@@ -4,13 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
-  <title>Ernährungstagebuch</title>
+  <title>Tagebuch von Gina</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="ingredients.js"></script>
   <script defer src="model.js"></script>
   <script defer src="icons.js"></script>
   <script defer src="products.js"></script>
   <script defer src="review.js"></script>
+  <link rel="stylesheet" href="greeting.css">
+  <script defer src="sayings.js"></script>
+  <script defer src="landscape.js"></script>
+  <script defer src="greeting.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -18,5 +22,6 @@
   <footer id="bottom"></footer>
   <aside id="overlay" hidden></aside>
   <div id="toast" role="status" hidden></div>
+  <section id="greeting" tabindex="-1" hidden role="dialog" aria-modal="true" aria-labelledby="salutation" aria-describedby="saying"></section>
 </body>
 </html>

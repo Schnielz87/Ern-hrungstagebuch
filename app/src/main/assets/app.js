@@ -71,7 +71,7 @@ function home() {
   const dots=new Map();
   entries.forEach(e=>{ if(dots.get(e.day)!=='yes') dots.set(e.day,e.reaction); });
   entries.forEach(e=>{ if(e.reaction==='yes' && e.at) dots.set(e.at.slice(0,10),'yes'); });
-  $('screen').innerHTML=head('Tagebuch')+`<section class="week">
+  $('screen').innerHTML=head('Tagebuch von Gina')+`<section class="week">
     <div class="datehead">
       <label class="picker">${icon('calendar',19)} <strong>${fmt(day,{month:'long',year:'numeric'})}</strong>${icon('down',15)}
         <input aria-label="Datum auswählen" type="date" id="changeDay" value="${day}"></label>
@@ -127,7 +127,7 @@ function chart() {
 }
 function settings() {
   $('screen').innerHTML=head('Einstellungen',true)+`<section class="card pad">
-    <h2>App-Updates</h2><p>Ernährungstagebuch · Version ${esc(Diary.version())}</p>
+    <h2>App-Updates</h2><p>Tagebuch von Gina · Version ${esc(Diary.version())}</p>
     <label class="switch"><span>Beim Start täglich nach Updates suchen</span><input id="auto" type="checkbox" ${Diary.auto()?'checked':''}></label>
     ${button('check',icon('refresh',20)+'Nach Updates suchen','primary')}
     <small>Updates kommen über GitHub. Du bestätigst den Download und die Installation.</small>
@@ -243,6 +243,7 @@ window.receive=(name,data)=>{
       dayAtStart=today();
       if(page==='home') home();
     }
+    greetOnOpen(data==='open');
     return;
   }
   if(name==='scanning') {
@@ -260,6 +261,7 @@ window.receive=(name,data)=>{
   if(name==='scan' && current) receiveScan(JSON.parse(data));
 };
 window.goBack=()=>{
+  if(!$('greeting').hidden) { closeGreeting(); return true; }
   if(busy) return true;
   if(crop) { closeCrop(); return true; }
   if(review) { closeReview(); return true; }
@@ -298,7 +300,7 @@ document.addEventListener('change',event=>{
 document.addEventListener('visibilitychange',()=>{ if(document.hidden && current) persist(); });
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');
-  if(!b || busy || readFail) return;
+  if(!b || busy || readFail || !$('greeting').hidden) return;
   const val=b.dataset.value;
   const a=b.dataset.action;
   if(!$('overlay').hidden && !$('overlay').contains(b)) return;
@@ -361,3 +363,4 @@ try {
   $('screen').innerHTML=empty('lock','Tagebuch nicht verfügbar','Deine Daten konnten nicht gelesen werden. Bitte öffne die App erneut.');
   $('bottom').innerHTML='';
 }
+greetOnOpen();

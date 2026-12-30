@@ -41,10 +41,49 @@ public class DiaryAndroidTest {
         fail("WebView: "+condition+" | "+evaluate(app, "document.body && document.body.innerText"));
     }
 
+    private void openDiary(ActivityScenario<MainActivity> app) throws Exception {
+        waitFor(app,"document.querySelector('[data-action=add]')");
+        evaluate(app,"if(!document.getElementById('greeting').hidden) document.querySelector('.morning-close').click()");
+        waitFor(app,"document.getElementById('greeting').hidden");
+    }
+
+    @Test public void localCalendarAndSequenceWrap() {
+        android.content.SharedPreferences prefs = target.getSharedPreferences("dayTest",Context.MODE_PRIVATE);
+        prefs.edit().clear().commit();
+        java.time.LocalDate start = java.time.LocalDate.of(2028,2,28);
+        assertEquals(0,DailyQuote.take(prefs,start,3));
+        assertEquals(-1,DailyQuote.take(prefs,start,3));
+        assertEquals(1,DailyQuote.take(prefs,start.plusDays(1),3));
+        assertEquals(2,DailyQuote.take(prefs,start.plusDays(9),3));
+        assertEquals(0,DailyQuote.take(prefs,start.plusDays(10),3));
+    }
+
+    @Test public void greetingAppearsOnceThenNextDay() throws Exception {
+        target.getSharedPreferences("updates",Context.MODE_PRIVATE).edit().putBoolean("auto",false).commit();
+        android.content.SharedPreferences prefs = target.getSharedPreferences("greeting",Context.MODE_PRIVATE);
+        prefs.edit().clear().commit();
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(app,"document.querySelector('.morning-close')");
+            assertEquals("true",evaluate(app,"document.getElementById('salutation').textContent.includes('Hey Gina,')"));
+            assertEquals("true",evaluate(app,"document.getElementById('saying').innerText.includes('draußen bleiben')"));
+            evaluate(app,"document.querySelector('.morning-close').click()");
+            waitFor(app,"document.getElementById('greeting').hidden && document.body.innerText.includes('Tagebuch von Gina')");
+            app.recreate();
+            waitFor(app,"document.querySelector('[data-action=add]') && document.getElementById('greeting').hidden");
+            assertEquals(1,prefs.getInt("next",-1));
+            prefs.edit().putString("date",java.time.LocalDate.now().minusDays(1).toString()).commit();
+            app.recreate();
+            waitFor(app,"document.querySelector('.morning-close')");
+            assertEquals("true",evaluate(app,"document.getElementById('saying').innerText.includes('schmatzen')"));
+            assertEquals("true",evaluate(app,"window.goBack()"));
+            waitFor(app,"document.getElementById('greeting').hidden && document.body.innerText.includes('Frühstück')");
+        }
+    }
+
     @Test public void manualEntrySurvivesRecreation() throws Exception {
         target.getSharedPreferences("updates",Context.MODE_PRIVATE).edit().putBoolean("auto",false).commit();
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
-            waitFor(app,"document.querySelector('[data-action=add]')");
+            openDiary(app);
             evaluate(app, "document.querySelector('[data-action=add]').click();" +
                 "document.getElementById('food').value='Testapfel';" +
                 "document.getElementById('food').dispatchEvent(new Event('input',{bubbles:true}));" +
@@ -108,7 +147,7 @@ public class DiaryAndroidTest {
         String[] files=new String[3];
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class);
              DiaryStore store = new DiaryStore(target)) {
-            waitFor(app,"document.querySelector('[data-action=add]')");
+            openDiary(app);
             evaluate(app,"document.querySelector('[data-action=add]').click()");
             for (int i=0; i<3; i++) {
                 if (i>0) evaluate(app,"document.querySelector('[data-action=addProduct]').click()");

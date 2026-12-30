@@ -1,3 +1,10 @@
+## Version 1.2.0 · Tagebuch von Gina
+
+* Die App heißt jetzt „Tagebuch von Gina“.
+* Beim ersten Öffnen am Tag gibt es einen persönlichen Gruß. 366 Sprüche wechseln zwischen derbem Humor, Zweideutigkeiten und tiefgründigen Gedanken.
+* Das kleine × oben rechts oder die Android-Zurücktaste schließt den Gruß. Beim nächsten Öffnen am selben Tag geht es direkt ins Tagebuch.
+* Alle Texte und die drei Landschaften sind offline verfügbar. Beim Update bleiben gespeicherte Mahlzeiten, Fotos und Entwürfe erhalten.
+
 ## Version 1.1.0
 
 * „+ Hinzufügen“ legt für jedes Lebensmittel einen eigenen Reiter mit Fotos und Zutaten an. Uhrzeit, Reaktion und Notiz gelten für die gesamte Mahlzeit.

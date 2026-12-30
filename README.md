@@ -1,6 +1,12 @@
-# Ernährungstagebuch für Android
+# Tagebuch von Gina für Android
 
 [Neueste signierte APK](https://github.com/Schnielz87/Ern-hrungstagebuch/releases/latest/download/Ernaehrungstagebuch.apk) · [Versionen](https://github.com/Schnielz87/Ern-hrungstagebuch/releases)
+
+## Ginas Begrüßung
+
+Beim ersten Öffnen an einem Kalendertag erscheint eine von 366 selbst geschriebenen Tagesweisheiten mit einer von drei Landschaften. Sie sind mal derb und zweideutig, mal nachdenklich. Es handelt sich um eigene Sprüche. Das kleine × oben rechts oder die Android-Zurücktaste führt zum Tagebuch, auch bei einem noch offenen Entwurf.
+
+Das Gerät speichert das zuletzt angezeigte lokale Datum und die nächste Position separat vom Tagebuch. Jeder neue Nutzungstag bringt einen neuen Spruch. Wer ein paar Tage aussetzt, verpasst keinen. Nach 366 Nutzungstagen geht es wieder von vorne los. Die Auswahl eines anderen Tages im Kalender löst keine Begrüßung aus. Texte und Grafiken sind in der APK enthalten.
 
 ## Eine Mahlzeit eintragen
 
@@ -38,7 +44,7 @@ node --test tests/*.test.cjs
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Der letzte Befehl setzt einen Testemulator voraus. Die Gerätetests prüfen manuelle Einträge, die lokale Texterkennung von Testetiketten und Ausschnitten sowie drei Lebensmittel mit eigenen Fotos nach Wiederherstellung eines Entwurfs und Speichern. Der zusätzliche Release-Test installiert Version 1.0.0 auf einem frischen Emulator, erfasst ein Lebensmittel und aktualisiert auf die neue signierte APK.
+Der letzte Befehl setzt einen Testemulator voraus. Die Gerätetests prüfen manuelle Einträge, die lokale Texterkennung von Testetiketten und Ausschnitten sowie drei Lebensmittel mit eigenen Fotos nach Wiederherstellung eines Entwurfs und Speichern. Weitere Tests decken den ersten Start, den Tageswechsel, die Zurücktaste und das Schließen der Begrüßung ab. Der zusätzliche Release-Test installiert Version 1.0.0 auf einem frischen Emulator, erfasst ein Lebensmittel und aktualisiert auf die neue signierte APK.
 
 ## Eine neue Version veröffentlichen
 
@@ -53,4 +59,4 @@ bash tools/release.sh
 bash tools/release.sh --publish
 ```
 
-Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.1.0`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.1.0` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.
+Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.2.0`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.2.0` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.
