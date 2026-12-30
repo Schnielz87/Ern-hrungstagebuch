@@ -2,6 +2,7 @@ name: Android
 on:
   push:
     branches: [main, 'apk/v*']
+    paths-ignore: ['.github/workflows/check-apk.yml', 'tools/check-installed.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -72,3 +73,7 @@ jobs:
         run: |
           gh release create "$TAG" Ernaehrungstagebuch.apk distribution/Ernaehrungstagebuch.apk.sha256 \
             --target "$SOURCE" --title "Ernährungstagebuch $TAG" --notes-file CHANGELOG.md
+
+  installed:
+    needs: release
+    uses: ./.github/workflows/check-apk.yml

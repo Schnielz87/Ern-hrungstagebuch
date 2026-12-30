@@ -1,0 +1,48 @@
+name: Installierte Release-APK prüfen
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-apk.yml'
+      - 'tools/check-installed.py'
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Öffentliche Version laden und Signatur prüfen
+        run: |
+          set -euo pipefail
+          tag="v$(awk '/^ *versionName /{print $2}' app/build.gradle | tr -d "'")"
+          for file in Ernaehrungstagebuch.apk Ernaehrungstagebuch.apk.sha256; do
+            curl -fsSL --retry 3 --proto '=https' --max-time 120 \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file" -o "$file"
+          done
+          sha256sum --check Ernaehrungstagebuch.apk.sha256
+          bash tools/verify.sh Ernaehrungstagebuch.apk
+          sudo setfacl -m u:"$USER":rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          script: python3 tools/check-installed.py
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Emulator-Diagnose
+          path: |
+            smoke.xml
+            smoke.png
+            crash.log
+          retention-days: 2
