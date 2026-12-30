@@ -62,12 +62,34 @@ final class DiaryStore extends SQLiteOpenHelper {
         }
     }
 
-    private Set<String> attached() throws JSONException {
+    // Existing 1.0 rows can sit next to new meals and an unfinished scan.
+    // Always retain all referenced files until the save transaction succeeds.
+    private void photosOf(JSONObject row, Set<String> keep) throws JSONException, IOException {
+        JSONArray items = row.optJSONArray("products");
+        if (items == null) items = new JSONArray().put(row);
+        if (items.length() < 1 || items.length() > 20) throw new IOException();
+        for (int i=0; i<items.length(); i++) {
+            JSONArray a = items.getJSONObject(i).getJSONArray("photos");
+            if (a.length() > 6) throw new IOException();
+            for (int n=0; n<a.length(); n++) {
+                String name = a.getString(n);
+                photo(name);
+                keep.add(name);
+            }
+        }
+        JSONObject pending = row.optJSONObject("review");
+        if (pending != null) {
+            String name = pending.getString("file");
+            photo(name);
+            keep.add(name);
+        }
+    }
+
+    private Set<String> attached() throws JSONException, IOException {
         Set<String> keep = new HashSet<>();
         try (Cursor c = getReadableDatabase().rawQuery("SELECT body FROM entries WHERE instr(body,'.jpg')>0", null)) {
             while (c.moveToNext()) {
-                JSONArray a = new JSONObject(c.getString(0)).getJSONArray("photos");
-                for (int i=0; i<a.length(); i++) keep.add(a.getString(i));
+                photosOf(new JSONObject(c.getString(0)), keep);
             }
         }
         return keep;
@@ -85,13 +107,12 @@ final class DiaryStore extends SQLiteOpenHelper {
     }
 
     synchronized void write(String json, boolean draft) throws JSONException, IOException {
-        if (json.length() > 64000) throw new IOException();
+        if (json.length() > 460000) throw new IOException();
         JSONObject body = new JSONObject(json);
         String id = body.getString("id");
         if (!id.matches("[A-Za-z0-9-]{8,80}")) throw new IOException();
-        JSONArray a = body.getJSONArray("photos");
-        if (a.length() > 6) throw new IOException();
-        for (int i = 0; i < a.length(); i++) photo(a.getString(i));
+        if (!draft && body.has("review")) throw new IOException();
+        photosOf(body, new HashSet<>());
         ContentValues row = new ContentValues();
         row.put("id", draft ? DRAFT : id);
         row.put("body", body.toString());

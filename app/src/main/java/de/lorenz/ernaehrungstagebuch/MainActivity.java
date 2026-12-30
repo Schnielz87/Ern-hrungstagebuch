@@ -133,6 +133,14 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void capture(boolean camera) {
             runOnUiThread(() -> chooseImage(camera));
         }
+        @JavascriptInterface public void readCrop(String file, double x1, double y1, double x2, double y2) {
+            worker.execute(() -> {
+                try { event("scan", Scan.crop(store, file, x1, y1, x2, y2).toString()); }
+                catch (Exception | OutOfMemoryError error) {
+                    event("scanError","Bitte wähle einen größeren, gut lesbaren Ausschnitt.");
+                }
+            });
+        }
         @JavascriptInterface public String version() { return updates.version; }
         @JavascriptInterface public boolean auto() { return updates.auto(); }
         @JavascriptInterface public void setAuto(boolean enabled) { updates.auto(enabled); }

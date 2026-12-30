@@ -2,11 +2,6 @@ name: Installierte Release-APK prüfen
 on:
   workflow_dispatch:
   workflow_call:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/check-apk.yml'
-      - 'tools/check-installed.py'
 permissions:
   contents: read
 
@@ -28,6 +23,9 @@ jobs:
           done
           sha256sum --check Ernaehrungstagebuch.apk.sha256
           bash tools/verify.sh Ernaehrungstagebuch.apk
+          curl -fsSL --retry 3 --proto '=https' --max-time 120 \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.0/Ernaehrungstagebuch.apk" -o previous.apk
+          echo "06c78a747e9fc7ccc6965d3b6bc92a028ec76dd6fdfffc468cf70020487a8954  previous.apk" | sha256sum --check
           sudo setfacl -m u:"$USER":rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:

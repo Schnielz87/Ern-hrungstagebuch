@@ -158,3 +158,70 @@ textarea{resize:vertical;min-height:74px}
 .delayed{background:#ffefe8;color:#8f4129}
 .delayed .card{margin:10px 0 0}
 @media(max-height:650px){.hint{display:none}}
+/* Each tab groups one label, its photos and the editable ingredient list. */
+#products{scroll-margin:12px}
+.product-title,.name-field,.review-top,.review-bottom{display:flex;align-items:center;justify-content:space-between}
+.product-title{margin:-5px 0 -7px}
+.product-title h2{font-size:20px}
+.add-product{color:var(--green);font-size:14px}
+.add-product svg,.more-product svg{margin-right:4px}
+#productTabs{display:flex;position:relative;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}
+#productTabs::-webkit-scrollbar{display:none}
+#productTabs button{flex:none;padding:7px 12px;max-width:70%;border-radius:13px;border:1px solid var(--line);font-size:14px;background:#f6f7f3;color:#4e675b}
+#productTabs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#productTabs button+button{margin-left:7px}
+#productTabs button[aria-selected=true]{background:var(--green);color:white;border-color:var(--green)}
+#productTabs svg{margin-left:6px;opacity:.85}
+#productTabs.three button{flex:1 1 auto;padding-inline:7px;min-width:0}
+@media(max-width:445px){
+  #productTabs.three svg{display:none}
+  #productTabs.three button{font-size:13px;padding-inline:5px}
+  #productTabs.three button+button{margin-left:4px}
+}
+.name-field{align-items:flex-end}
+.name-field .field{flex:1}
+.drop-product{color:var(--red);margin-left:6px;margin-bottom:2px}
+.more-product{color:var(--green);border:1px dashed #9cbda9;padding:9px;border-radius:12px;font-size:14px}
+#overlay.zoom{flex-direction:column}
+#overlay.zoom>img{max-height:80%}
+.read-again{max-width:280px;margin-top:12px}
+#overlay.review{padding:0;background:var(--bg)}
+.review-page{display:flex;width:100%;height:100%;max-width:680px;flex-direction:column}
+.review-top{justify-content:flex-start;padding:12px 18px;flex:none}
+.review-top .circle{margin-right:12px}
+.review-top div{min-width:0}
+.review-top small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review-content{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 18px 18px}
+.review-bottom{flex:none;padding:11px 16px;border-top:1px solid var(--line);background:white}
+.review-bottom button+button{margin-left:10px}
+.review-bottom .secondary{width:auto;min-width:100px}
+.review-bottom button:disabled{background:#dae4dd;color:#52605b}
+.scan-picture{background:#173329;border-radius:20px;overflow:hidden;margin-bottom:10px}
+.review-img{width:100%;height:clamp(145px,29vh,300px)}
+.review-img img{object-fit:contain;max-width:100%;height:100%}
+.review-hints{background:#e5efdf;line-height:1.45;border-radius:14px;padding:12px 14px;margin:14px 0}
+.review-hints small{font-size:14px;color:#24513e;overflow-wrap:anywhere}
+.review-hints.attention{background:#fff0d3}
+.review-hints.attention small{color:#694013}
+.review-hints small+small{margin-top:5px}
+.review-content .field+.field{margin-top:14px}
+#suggestion{background:white}
+#cropTarget{position:relative;display:inline-block;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;vertical-align:middle;border-radius:10px;max-width:100%}
+.crop-holder{text-align:center;background:#142b22;padding:14px 8px;border-radius:15px}
+#cropTarget img{display:block;max-height:54vh;max-width:100%;pointer-events:none}
+#cropBox{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2000px #0e201c9e;touch-action:none;cursor:move}
+#cropBox i{position:absolute;width:37px;height:37px;display:grid;place-items:center;touch-action:none}
+#cropBox i:after{content:'';display:block;width:18px;height:18px;background:#195f49;box-shadow:0 0 5px #0006;border:3px solid white;border-radius:50%}
+#cropBox .tl,#cropBox .tr{top:-19px}
+#cropBox .bl,#cropBox .br{bottom:-19px}
+#cropBox .tl,#cropBox .bl{left:-19px}
+#cropBox .tr,#cropBox .br{right:-19px}
+.confirm p{overflow-wrap:anywhere}
+@media (max-width:350px){
+  .product-title h2{font-size:18px}.add-product{font-size:13px}
+  .review-bottom{padding:9px}.review-bottom .secondary{min-width:80px}
+}
+@media(max-height:460px){
+  .review-top{padding:6px 12px}.review-content .field{scroll-margin-top:10px}
+  .review-img{height:118px}
+}

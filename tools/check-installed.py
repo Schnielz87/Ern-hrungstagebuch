@@ -15,8 +15,8 @@ def adb(*args, check=True):
                           check=check, timeout=100).stdout
 
 
-def install():
-    result = adb("install", "-r", APK).decode()
+def install(apk=APK):
+    result = adb("install", "-r", apk).decode()
     print(result, flush=True)
     assert "Success" in result
     print(adb("shell", "am", "start", "-W", "-n", PACKAGE+"/.MainActivity").decode(), flush=True)
@@ -72,7 +72,11 @@ if __name__ == "__main__":
         adb("shell", "input", "keyevent", "82")
         # Give the first-boot tasks and virtual home screen time to settle.
         time.sleep(10)
-        install()
+        # Test a genuine local upgrade without an online update prompt in v1.0.0.
+        adb("shell", "cmd", "connectivity", "airplane-mode", "enable", check=False)
+        adb("shell", "svc", "wifi", "disable", check=False)
+        adb("shell", "svc", "data", "disable", check=False)
+        install("previous.apk")
         tap(wait_for("Frühstück"))
         tap(wait_for(edit=True))
         adb("shell", "input", "text", "Testapfel")
@@ -83,8 +87,10 @@ if __name__ == "__main__":
         wait_for("Testapfel")
         adb("shell", "am", "force-stop", PACKAGE)
         install()
-        wait_for("Testapfel")
-        print("OK: signed APK launch, manual entry and data after reinstall with -r")
+        tap(wait_for("Testapfel"))
+        tap(wait_for("Hinzufügen"))
+        wait_for("Produkt 2")
+        print("OK: v1.0.0 entry preserved after signed APK update, second product tab available")
     except Exception:
         Path("smoke.png").write_bytes(adb("exec-out", "screencap", "-p", check=False))
         Path("crash.log").write_bytes(adb("logcat", "-d", "-b", "crash", check=False))

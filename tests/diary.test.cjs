@@ -15,23 +15,23 @@ test('All four meals accept manual entries or pictures alone', () => {
     const row = M.entry('2026-12-28',meal);
     assert.ok(M.error(row));
     assert.equal(row.reaction,'open');
-    row.food='Apfel';
+    row.products[0].food='Apfel';
     assert.equal(M.error(row),'');
-    row.food='';
-    row.photos=['label.jpg'];
+    row.products[0].food='';
+    row.products[0].photos=['label.jpg'];
     assert.equal(M.error(row),'');
   });
 });
 
-test('OCR keeps trace warnings, German decimal numbers, broken lines, no nutrition table',()=>{
+test('OCR separates trace warnings, German decimals and broken lines from nutrition facts',()=>{
   const text='Müsli\nZUTATEN: Hafer-\nflocken, 1,5 % MILCH, Äpfel.\nKann Spuren von Nüssen enthalten.\nDurchschnittliche Nährwerte je 100 g';
-  assert.deepEqual(M.extract(text),{marked:true,text:'Haferflocken, 1,5 % MILCH, Äpfel. Kann Spuren von Nüssen enthalten.'});
-  assert.deepEqual(M.extract('Salz\nPfeffer'),{marked:false,text:'Salz Pfeffer'});
+  assert.deepEqual(M.extract(text),{marked:true,text:'Haferflocken, 1,5 % MILCH, Äpfel',trace:true,uncertain:[]});
+  assert.equal(M.extract('Salz\nPfeffer').text,'Salz, Pfeffer');
   assert.equal(M.extract('Zutaten: \nNährwerte: 123').text,'');
 });
 
 test('Prior reactions rejected, overnight time differences, clearing old symptoms',()=>{
-  const row=Object.assign(M.entry('2026-12-28',2),{time:'20:45',food:'Brot',reaction:'yes',
+  const row=Object.assign(M.entry('2026-12-28',2),{time:'20:45',products:[{...M.product(),food:'Brot'}],reaction:'yes',
     at:'2026-12-29T02:10',symptom:'Rötung',strength:'Leicht'});
   assert.equal(M.delay(row),'5 Std. 25 Min. später');
   assert.equal(M.error(row),'');
@@ -42,7 +42,7 @@ test('Prior reactions rejected, overnight time differences, clearing old symptom
 });
 
 test('Search is case and accent insensitive, one hit per entry and no pending votes',()=>{
-  const x = Object.assign(M.entry('2026-12-28',0),{food:'Müsli',ingredients:'Milch, MILCH, Äpfel',reaction:'yes',symptom:'Rötung'});
+  const x = Object.assign(M.entry('2026-12-28',0),{products:[{...M.product(),food:'Müsli',ingredients:'Milch, MILCH, Äpfel'}],reaction:'yes',symptom:'Rötung'});
   const list=[x,{...x,reaction:'open'},{...x,reaction:'no'}];
   assert.ok(M.matches(x,'musli MILCH rotung','yes'));
   assert.ok(!M.matches(x,'','no'));
@@ -52,7 +52,7 @@ test('Search is case and accent insensitive, one hit per entry and no pending vo
 });
 
 test('CSV preserves special characters and avoids formula execution',()=>{
-  const row=Object.assign(M.entry('2026-12-28',0),{food:' =A1',note:'"Hallo";\nTest'});
+  const row=Object.assign(M.entry('2026-12-28',0),{products:[{...M.product(),food:' =A1'}],note:'"Hallo";\nTest'});
   const text=M.csv([row]);
   assert.ok(text.includes("\"' =A1\""));
   assert.ok(text.includes('"""Hallo"";\nTest"'));

@@ -6,15 +6,23 @@
 
 1. Im Kalender den gewünschten Tag wählen. Die Pfeile wechseln die Woche, ein Tipp auf den Monat öffnet die Datumsauswahl.
 2. Bei Frühstück, Mittagessen, Abendessen oder Zwischenmahlzeit auf die Kamera oder das Plus tippen. Mehrere Einträge pro Mahlzeit sind möglich.
-3. Das Etikett bei gutem Licht fotografieren, ein Bild auswählen oder das Essen selbst eintragen. Im Feld „Zutaten“ lässt sich der erkannte Text korrigieren. Für die spätere Auswertung einzelne Zutaten durch Kommas trennen.
-4. Uhrzeit prüfen und bei „Reaktion“ **Noch offen**, **Nein** oder **Ja** wählen. Bei „Ja“ können Beginn, Beschwerden und Stärke ergänzt werden. „Jetzt eintragen“ setzt die aktuelle Zeit.
-5. Speichern. Zum Ändern oder Nachtragen auf den Eintrag tippen. Eine Reaktion an einem späteren Tag erscheint zusätzlich am Tag ihres Beginns.
+3. Das erste Lebensmittel benennen, etwa „Brötchen“. Zutaten von Hand eintragen oder eine Zutatenliste fotografieren. Ein Bild aus der Galerie funktioniert ebenfalls.
+4. Den Vorschlag mit dem Etikett vergleichen. Bei Bedarf „Ausschnitt wählen“ antippen und die Ecken um die Zutatenliste ziehen. Nach „Ausschnitt lesen“ lässt sich der neue Text korrigieren oder der vorherige wiederherstellen. „Übernehmen“ fügt Foto und Zutaten zum aktiven Lebensmittel hinzu. „Nur Foto“ speichert das Bild ohne Text.
+5. Mit „+ Hinzufügen“ je einen Reiter für „Butter“ und „Marmelade“ anlegen. Jeder Reiter hat eigene Zutaten und Fotos. Über die Reiter lässt sich zwischen den Lebensmitteln wechseln.
+6. Uhrzeit prüfen und bei „Reaktion“ **Noch offen**, **Nein** oder **Ja** wählen. Die Angabe gilt für die gesamte Mahlzeit. Bei „Ja“ können Beginn, Beschwerden und Stärke ergänzt werden. „Jetzt eintragen“ setzt die aktuelle Zeit.
+7. Eintrag speichern. Zum Ändern oder Nachtragen auf den Eintrag tippen. Eine Reaktion an einem späteren Tag erscheint zusätzlich am Tag ihres Beginns.
+
+## Tipps für die Zutatenliste
+
+Die Zutaten möglichst nah, gerade und ohne Reflexionen fotografieren. Bei einer runden Dose können mehrere Bilder im selben Reiter helfen. Bei einem zweiten Foto lässt sich auswählen, ob die neuen Zutaten angehängt werden oder den bisherigen Text ersetzen. Ein Tipp auf ein gespeichertes Foto ermöglicht eine erneute Erkennung per Ausschnitt.
+
+Die App sucht zuerst nach einer deutschen Zutatenliste. Sie filtert unter anderem Lagerung, Verpackung, Nährwertangaben und Spurenhinweise heraus. Erkennt sie keine plausible Liste, bleibt das Vorschlagsfeld leer. Bei unsicherer Erkennung kann die App Zutaten übersehen oder falsch lesen. Deshalb alle Vorschläge vor der Übernahme prüfen, auch bei fehlender Warnung. Für die spätere Auswertung einzelne Zutaten durch Kommas trennen.
 
 Der Verlauf durchsucht auch Notizen und Beschwerden. Die Auswertung zählt jede gefundene Bezeichnung pro bewertetem Eintrag einmal. Schreibweisen, zusammengesetzte Produkte und Erkennungsfehler können das Ergebnis beeinflussen. Die App kann keine Unverträglichkeit feststellen. Bei Unklarheiten das Originaletikett prüfen.
 
 ## Daten und Updates
 
-Die SQLite-Datenbank und die neu gespeicherten Fotokopien bleiben im privaten App-Speicher. Eine erfasste Mahlzeit kann bis zu sechs Fotos enthalten. Die Texterkennung nutzt das mitgelieferte lateinische Modell von ML Kit. Es gibt keinen Kontozwang und keine Synchronisierung von Tagebucheinträgen. Der optionale CSV-Export enthält Textdaten ohne Fotos. Er ist unverschlüsselt und dient der Auswertung, ein Rückimport ist nicht vorgesehen. Bei einer Deinstallation gehen die lokalen App-Daten verloren.
+Die SQLite-Datenbank und die neu gespeicherten Fotokopien bleiben im privaten App-Speicher. Pro Eintrag sind bis zu 20 Lebensmittel mit jeweils bis zu sechs Fotos möglich. Beim Update von 1.0.0 bleiben bisherige Lebensmittel, Zutaten und Fotos zusammen im ersten Reiter. Bestehende Texte werden nicht automatisch neu ausgewertet oder überschrieben. Die Texterkennung nutzt das mitgelieferte lateinische Modell von ML Kit. Es gibt keinen Kontozwang und keine Synchronisierung von Tagebucheinträgen. Der optionale CSV-Export enthält Textdaten ohne Fotos. Er ist unverschlüsselt und dient der Auswertung, ein Rückimport ist nicht vorgesehen. Bei einer Deinstallation gehen die lokalen App-Daten verloren.
 
 Das Zahnrad öffnet die Einstellungen. Die App fragt bei aktivierter Automatik beim Start höchstens einmal am Tag nach einem erfolgreichen Abruf die neueste stabile GitHub-Version ab. Die Prüfung kann jederzeit manuell gestartet werden. Download und Installation benötigen jeweils eine Bestätigung. Der Updater prüft Quelle, Größe, sofern verfügbar den SHA-256-Wert des Release-Assets, Paketname, Versionsnummer und das Signaturzertifikat. Android kann zusätzlich eine Freigabe für die Installation aus dieser Quelle verlangen. Updates über die bestehende Installation erhalten die Daten.
 
@@ -30,7 +38,7 @@ node --test tests/*.test.cjs
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Der letzte Befehl setzt einen Testemulator voraus. Die Gerätetests prüfen den Erhalt eines manuellen Eintrags beim Neustart der Aktivität und die lokale Texterkennung eines Testetiketts über eine Content-URI.
+Der letzte Befehl setzt einen Testemulator voraus. Die Gerätetests prüfen manuelle Einträge, die lokale Texterkennung von Testetiketten und Ausschnitten sowie drei Lebensmittel mit eigenen Fotos nach Wiederherstellung eines Entwurfs und Speichern. Der zusätzliche Release-Test installiert Version 1.0.0 auf einem frischen Emulator, erfasst ein Lebensmittel und aktualisiert auf die neue signierte APK.
 
 ## Eine neue Version veröffentlichen
 
@@ -45,4 +53,4 @@ bash tools/release.sh
 bash tools/release.sh --publish
 ```
 
-Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.0.0`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.0.0` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.
+Die Ausgabe befindet sich in `app/build/distribution/`. Veröffentlicht wird die Datei `Ernaehrungstagebuch.apk` mit einem Tag wie `v1.1.0`. Alternativ kann der Workflow eine bereits lokal signierte APK aus einem eigenen Branch `apk/v1.1.0` veröffentlichen. Sein letzter Commit darf nur `distribution/` ergänzen. Dort liegen die APK (oder fortlaufende Teile `part-000`, `part-001` usw.) und die zugehörige `Ernaehrungstagebuch.apk.sha256`. Der Workflow prüft die Signatur vor der Veröffentlichung und setzt das Tag auf den Quellstand vor dem Auslieferungscommit. Es werden keine privaten Schlüssel im Repository benötigt.

@@ -57,29 +57,94 @@ public class DiaryAndroidTest {
         }
     }
 
-    @Test public void realOfflineRecognitionFromContentUri() throws Exception {
+    private File labelFile(String firstLine) throws Exception {
         File label = new File(target.getCacheDir(),"camera/test.jpg");
         label.getParentFile().mkdirs();
-        Bitmap image = Bitmap.createBitmap(1320,420,Bitmap.Config.ARGB_8888);
+        Bitmap image = Bitmap.createBitmap(1520,420,Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(image);
         canvas.drawColor(Color.WHITE);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTextSize(68);
         paint.setColor(Color.BLACK);
-        canvas.drawText("Zutaten: Milch, Zucker, Salz",75,145,paint);
+        canvas.drawText(firstLine,75,145,paint);
         canvas.drawText("Nährwerte je 100 g",75,280,paint);
         try (FileOutputStream stream = new FileOutputStream(label)) {
             image.compress(Bitmap.CompressFormat.JPEG,95,stream);
         }
         image.recycle();
-        Uri source = FileProvider.getUriForFile(target, target.getPackageName()+".files",label);
+        return label;
+    }
+
+    private JSONObject readLabel(DiaryStore store, String firstLine) throws Exception {
+        File label = labelFile(firstLine);
+        try {
+            Uri source = FileProvider.getUriForFile(target, target.getPackageName()+".files",label);
+            return Scan.process(target.getContentResolver(),source,store);
+        } finally { label.delete(); }
+    }
+
+    @Test public void realOfflineRecognitionFromContentUri() throws Exception {
         try (DiaryStore store = new DiaryStore(target)) {
-            JSONObject scan = Scan.process(target.getContentResolver(),source,store);
+            JSONObject scan = readLabel(store, "Zutaten: Milch, Zucker, Salz");
             String text = scan.getString("text").toLowerCase(Locale.GERMAN);
             assertTrue(text,text.contains("milch") && text.contains("zucker") && text.contains("salz"));
-            File copy = store.photo(scan.getString("file"));
+            String file = scan.getString("file");
+            File copy = store.photo(file);
             assertTrue(copy.length()>0);
+            JSONObject crop = Scan.crop(store, file, .02, .02, .98, .46);
+            String selection = crop.getString("text").toLowerCase(Locale.GERMAN);
+            assertTrue(selection,selection.contains("milch") && !selection.contains("100"));
+            assertEquals(file,crop.getString("file"));
+            assertTrue(crop.getBoolean("cropped"));
             copy.delete();
-        } finally { label.delete(); }
+        }
+    }
+
+    @Test public void threeScansStaySeparateAcrossDraftAndSavedMeal() throws Exception {
+        target.getSharedPreferences("updates",Context.MODE_PRIVATE).edit().putBoolean("auto",false).commit();
+        String[] names={"Brötchen","Butter","Marmelade"};
+        String[] labels={"Mehl, Wasser, Salz","Milch, Salz","Zucker, Erdbeeren"};
+        String[] words={"wasser","milch","zucker"};
+        String[] files=new String[3];
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class);
+             DiaryStore store = new DiaryStore(target)) {
+            waitFor(app,"document.querySelector('[data-action=add]')");
+            evaluate(app,"document.querySelector('[data-action=add]').click()");
+            for (int i=0; i<3; i++) {
+                if (i>0) evaluate(app,"document.querySelector('[data-action=addProduct]').click()");
+                JSONObject scan=readLabel(store, "Zutaten: "+labels[i]);
+                files[i]=scan.getString("file");
+                evaluate(app, "document.getElementById('food').value="+JSONObject.quote(names[i])+";"+
+                    "document.getElementById('food').dispatchEvent(new Event('input',{bubbles:true}));"+
+                    "window.receive('scan',"+JSONObject.quote(scan.toString())+")");
+                waitFor(app,"document.getElementById('suggestion')");
+                if (i==2) {
+                    app.recreate();
+                    waitFor(app,"document.getElementById('suggestion')");
+                    assertEquals(JSONObject.quote(names[i]),evaluate(app,"document.getElementById('food').value"));
+                }
+                String suggestion=evaluate(app,"document.getElementById('suggestion').value.toLowerCase()");
+                assertTrue(suggestion, suggestion.contains(words[i]) && !suggestion.contains("100"));
+                evaluate(app,"document.querySelector('[data-action=acceptScan]').click()");
+            }
+            evaluate(app,"document.querySelector('[data-action=react][data-value=no]').click();"+
+                "document.querySelector('[data-action=save]').click()");
+            waitFor(app,"document.body.innerText.includes('Brötchen')");
+            assertEquals("",store.draft());
+            app.recreate();
+            waitFor(app,"document.body && document.body.innerText.includes('Brötchen')");
+            evaluate(app,"Array.from(document.querySelectorAll('[data-action=edit]'))"+
+                ".find(b=>b.innerText.includes('Brötchen')).click()");
+            waitFor(app,"document.querySelectorAll('[role=tab]').length===3");
+            for (int i=0; i<3; i++) {
+                evaluate(app,"document.querySelectorAll('[role=tab]')["+i+"].click()");
+                assertEquals(JSONObject.quote(names[i]),evaluate(app,"document.getElementById('food').value"));
+                assertTrue(evaluate(app,"document.getElementById('ingredients').value.toLowerCase()").contains(words[i]));
+                assertTrue(evaluate(app,"document.querySelector('#pictures img').src").contains(files[i]));
+                assertTrue(store.photo(files[i]).length()>0);
+            }
+            evaluate(app,"document.querySelector('[data-action=save]').click()");
+            waitFor(app,"document.querySelector('[data-action=add]')");
+        }
     }
 }

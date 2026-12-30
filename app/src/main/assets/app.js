@@ -7,7 +7,7 @@ const short=day=>fmt(day,{day:'numeric',month:'short',year:'numeric'});
 const order=()=>entries.sort((a,b)=>M.stamp(b).localeCompare(M.stamp(a)));
 const names=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const pages=[['home','Tagebuch'],['history','Verlauf'],['chart','Auswertung']];
-let entries=[],day=today(),page='home',returnTo='home',current=null,base='',busy=false,scanned='',readFail=false;
+let entries=[],day=today(),page='home',returnTo='home',current=null,base='',busy=false,readFail=false;
 let query='',status='all',key='',pageSize=40,chartSize=30,toastTimer,saveTimer,oldScroll=0,dayAtStart=today();
 function notice(text) {
   clearTimeout(toastTimer);
@@ -44,20 +44,24 @@ function show(where,scroll=0) {
   }
   $('screen').scrollTop=scroll;
 }
-const titleOf=e=>e.food || e.ingredients || 'Zutatenfoto';
+const titleOf=e=>e.products.map(M.title).join(' · ');
 function item(e,full=false) {
   const title=titleOf(e);
   const reaction=e.reaction==='yes'?'Reaktion':e.reaction==='no'?'Keine Reaktion':'Noch offen';
   const date=full?short(e.day)+' · '+M.meals[e.meal]+' · ':'';
   let meta='';
-  if(full && e.food && e.ingredients) meta+=`<small class="preview">${esc(e.ingredients)}</small>`;
+  if(full) for(const p of e.products) {
+    if(!p.ingredients) continue;
+    const prefix=e.products.length>1 && p.food ? p.food+' · ' : '';
+    meta+=`<small class="preview">${esc(prefix+p.ingredients)}</small>`;
+  }
   if(e.reaction==='yes') {
     const info=[e.symptom,e.strength,e.at?short(e.at.slice(0,10))+' um '+e.at.slice(11)+' Uhr':'',M.delay(e)].filter(Boolean);
     if(info.length) meta+=`<small class="reaction-info">${esc(info.join(' · '))}</small>`;
   }
   if(full && e.note) meta+=`<small>${esc(e.note)}</small>`;
   return button('edit',`<div class="entry-text">
-    <small>${esc(date+e.time)} Uhr ${e.photos.length?icon('camera',15):''}</small>
+    <small>${esc(date+e.time)} Uhr ${e.products.some(p=>p.photos.length)?icon('camera',15):''}</small>
     <strong>${esc(title)}</strong>${meta}
     <span class="state ${e.reaction}">${reaction}</span></div>${icon('right',18)}`,'row '+(full?'card':''),'',e.id);
 }
@@ -142,7 +146,7 @@ function start(e) {
   returnTo=page;
   current=JSON.parse(JSON.stringify(e));
   base=JSON.stringify(current);
-  scanned='';
+  productIndex=0; review=null; crop=null;
   show('edit');
 }
 function edit() {
@@ -153,32 +157,20 @@ function edit() {
     ${field('Mahlzeit',`<select id="meal" data-field="meal">${M.meals.map((name,i)=>`<option value="${i}" ${e.meal===i?'selected':''}>${name}</option>`).join('')}</select>`)}
     <div class="pair">${field('Datum',input('day','date',e.day))}${field('Uhrzeit',input('time','time',e.time))}</div>
     </section>
-    <section class="card pad form">
-    ${field('Lebensmittel',input('food','text',e.food,'z. B. Haferflocken mit Apfel',300))}
-    <div class="photo-actions">
-      ${button('camera',icon('camera',19)+'Foto machen','primary')}
-      ${button('gallery',icon('gallery',19)+'Bild wählen','secondary')}
-    </div>
-    <small>Fotografiere die Zutatenliste möglichst gerade und bildfüllend.</small>
-    <div id="pictures"></div>
-    ${field('Zutaten',`<textarea id="ingredients" data-field="ingredients" rows="3" maxlength="16000" placeholder="Vom Foto übernehmen oder selbst eintragen">${esc(e.ingredients)}</textarea>`)}
-    <small class="scan-info" id="scanInfo" ${scanned?'':'hidden'}>${esc(scanned)}</small>
+    <section class="card pad form" id="products">
+    <div class="product-title"><h2>Lebensmittel</h2>${button('addProduct',icon('plus',18)+'Hinzufügen','add-product')}</div>
+    <div id="productTabs" role="tablist" aria-label="Lebensmittel dieser Mahlzeit"></div>
+    <div id="productBody" class="form" role="tabpanel"></div>
     </section>
     <section class="card pad form">
-    <strong>Reaktion nach dem Essen?</strong><div id="reaction"></div>
+    <strong>Reaktion auf die Mahlzeit?</strong><div id="reaction"></div>
     <div id="details" class="form"></div>
     ${field('Notiz',`<textarea id="note" data-field="note" rows="2" maxlength="3000" placeholder="Optional, z. B. Menge oder Besonderheiten">${esc(e.note)}</textarea>`)}
     </section>
     ${existing?button('delete',icon('trash',19)+'Eintrag löschen','danger'):''}`;
   $('bottom').innerHTML=button('save',icon('check')+'Eintrag speichern','primary');
-  photos();
+  renderProduct();
   reaction();
-}
-function photos() {
-  $('pictures').innerHTML=current.photos.map((f,i)=>`<div>
-    ${button('zoom',`<img src="photo/${esc(f)}" alt="Zutatenfoto ${i+1}">`,'thumb','Zutatenfoto ansehen',i)}
-    ${circle('remove','x','Foto entfernen',i,'remove')}</div>`).join('');
-  $('pictures').hidden=!current.photos.length;
 }
 function reaction() {
   const e=current;
@@ -196,14 +188,14 @@ function reaction() {
 function persist() {
   clearTimeout(saveTimer);
   if (!current) return true;
-  if (Diary.write(JSON.stringify(current),true)) return true;
+  if (Diary.write(JSON.stringify({...current,activeIndex:productIndex,review:review||undefined}),true)) return true;
   notice('Entwurf konnte nicht gesichert werden. Prüfe den freien Speicher.');
   return false;
 }
 function closeEditor() {
   clearTimeout(saveTimer);
   current=null;
-  scanned='';
+  productIndex=0; review=null; crop=null;
   show(returnTo,oldScroll);
 }
 function save() {
@@ -237,7 +229,7 @@ function ask(remove) {
      ${button('dismiss','Abbrechen','secondary')}</section>`);
 }
 function capture(camera) {
-  if(current.photos.length>=6) return notice('Pro Eintrag sind sechs Fotos möglich.');
+  if(product().photos.length>=6) return notice('Pro Lebensmittel sind sechs Fotos möglich.');
   if(!persist()) return;
   busy=true;
   overlay('<div class="loading">Bild wird geöffnet …</div>');
@@ -260,28 +252,17 @@ window.receive=(name,data)=>{
   }
   busy=false;
   dismiss();
-  if(name==='scanError') { if(data) notice(data); return; }
-  if(name!=='scan' || !current) return;
-  const scan=JSON.parse(data);
-  const result=M.extract(scan.text);
-  const before=current.ingredients.trim();
-  const joined=[before,result.text].filter(Boolean).join('\n');
-  current.photos.push(scan.file);
-  let text='Bitte vergleiche die erkannten Zutaten mit dem Foto.';
-  if(!result.marked) text='Überschrift „Zutaten“ fehlt. Prüfe, welche Textteile dazugehören.';
-  if(!result.text) text='Kein Text erkannt. Du kannst das Foto behalten und die Zutaten eintippen.';
-  if(joined.length<=16000) current.ingredients=joined;
-  else text='Text zu lang. Foto gespeichert, bitte ergänze die Zutaten von Hand.';
-  photos();
-  $('ingredients').value=current.ingredients;
-  scanned=text;
-  $('scanInfo').hidden=false;
-  $('scanInfo').textContent=text;
-  persist();
-  $('ingredients').scrollIntoView({block:'center'});
+  if(name==='scanError') {
+    if(crop) closeCrop();
+    if(data) notice(data);
+    return;
+  }
+  if(name==='scan' && current) receiveScan(JSON.parse(data));
 };
 window.goBack=()=>{
   if(busy) return true;
+  if(crop) { closeCrop(); return true; }
+  if(review) { closeReview(); return true; }
   if(!$('overlay').hidden) { dismiss(); return true; }
   if(page==='edit') {
     if(JSON.stringify(current)!==base) ask(false);
@@ -296,7 +277,10 @@ function clearFilters() { query=''; key=''; status='all'; pageSize=40; }
 function updateField(target) {
   const k=target.dataset.field;
   if(!k || !current) return;
-  current[k]=k==='meal'?Number(target.value):target.value;
+  if(k==='food'||k==='ingredients') {
+    product()[k]=target.value;
+    if(k==='food') tabs();
+  } else current[k]=k==='meal'?Number(target.value):target.value;
   if($('delay')) $('delay').textContent=M.delay(current);
   clearTimeout(saveTimer);
   saveTimer=setTimeout(persist,350);
@@ -337,10 +321,6 @@ document.addEventListener('click',event=>{
     case 'now':
       current.at=today()+'T'+M.time(new Date());
       reaction(); persist(); break;
-    case 'zoom':
-      overlay(circle('dismiss','x','Schließen','','white')+`<img alt="Zutatenliste" src="photo/${esc(current.photos[+val])}">`,'zoom');
-      break;
-    case 'remove': current.photos.splice(+val,1); photos(); persist(); notice('Foto entfernt. Der Zutatentext bleibt bearbeitbar.'); break;
     case 'dismiss': dismiss(); break;
     case 'save': save(); break;
     case 'delete': ask(true); break;
@@ -357,17 +337,24 @@ document.addEventListener('click',event=>{
     case 'moreChart': chartSize+=30; show('chart',$('screen').scrollTop); break;
     case 'csv': if(entries.length) Diary.exportCsv(M.csv(entries)); else notice('Noch keine Einträge zum Exportieren.'); break;
     case 'check': Diary.check(); break;
+    default: if(current) productAction(a,val);
   }
 });
 try {
-  entries=JSON.parse(Diary.read());
+  entries=JSON.parse(Diary.read()).map(M.upgrade);
   order();
   const raw=Diary.draft();
   if(raw) {
-    current=JSON.parse(raw);
+    const draft=M.upgrade(JSON.parse(raw));
+    productIndex=draft.products[draft.activeIndex]?draft.activeIndex:0;
+    review=draft.review||null;
+    delete draft.activeIndex;
+    delete draft.review;
+    current=draft;
     day=current.day||today();
     base=JSON.stringify(entries.find(e=>e.id===current.id)||null);
     show('edit');
+    if(review) showReview();
   } else show('home');
 } catch(err) {
   readFail=true;
