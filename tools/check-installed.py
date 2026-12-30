@@ -33,12 +33,25 @@ def wait_for(label=None, edit=False):
         except ET.ParseError:
             time.sleep(1)
             continue
-        for node in root.iter("node"):
+        # Android's launcher may be slow during the first boot of a fresh AVD.
+        # Only dismiss a Quickstep warning, never ignore a crash of this app.
+        nodes = list(root.iter("node"))
+        if any(n.get("resource-id") == "android:id/alertTitle" and
+               n.get("text", "").startswith("Quickstep") for n in nodes):
+            close = next((n for n in nodes if n.get("resource-id") == "android:id/aerr_close"), None)
+            if close is not None:
+                tap(close)
+                continue
+        for node in nodes:
             if node.get("package") != PACKAGE:
                 continue
+            if edit and node.get("resource-id", "").split("/")[-1] == "food":
+                return node
             if (edit and node.get("class") == "android.widget.EditText" and
                     (not node.get("text") or "Haferflocken" in node.get("text", ""))):
                 return node
+            if label == "Frühstück" and "fotografieren" in (node.get("text", "")+node.get("content-desc", "")):
+                continue
             if label and any(label in node.get(k, "") for k in ("text", "content-desc")):
                 print("UI:", label, flush=True)
                 return node
@@ -57,8 +70,10 @@ if __name__ == "__main__":
         raise RuntimeError("Nur auf dem CI-Emulator ausführen")
     try:
         adb("shell", "input", "keyevent", "82")
+        # Give the first-boot tasks and virtual home screen time to settle.
+        time.sleep(10)
         install()
-        tap(wait_for("Frühstück hinzufügen"))
+        tap(wait_for("Frühstück"))
         tap(wait_for(edit=True))
         adb("shell", "input", "text", "Testapfel")
         time.sleep(1)
